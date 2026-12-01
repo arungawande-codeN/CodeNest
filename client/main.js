@@ -2,6 +2,7 @@
 // Monaco is loaded globally (window.monaco) by index.html before this bundle runs.
 import * as Y from 'yjs';
 import { io } from 'socket.io-client';
+import QRCode from 'qrcode';
 import { checkCode, LANG_LABEL } from './checker.js';
 
 const monaco = window.monaco;
@@ -598,14 +599,62 @@ function escapeHtml(s) {
 }
 
 // ---------- Toolbar ----------
-$('#share').addEventListener('click', async () => {
-  const url = location.href;
+// ---------- Invite window: link, copy, share, QR code ----------
+function inviteUrl() {
+  return `${location.origin}${location.pathname}?room=${encodeURIComponent(roomId)}`;
+}
+
+function openInvite() {
+  const url = inviteUrl();
+  const text = `Join me on CodeNest to code together live: ${url}`;
+  $('#invite-room').textContent = roomId;
+  $('#invite-link').value = url;
+  $('#invite-whatsapp').href = `https://wa.me/?text=${encodeURIComponent(text)}`;
+  $('#invite-email').href = `mailto:?subject=${encodeURIComponent('Join my CodeNest room')}&body=${encodeURIComponent(text)}`;
+  $('#invite-share').hidden = typeof navigator.share !== 'function';
+  QRCode.toCanvas($('#invite-qr'), url, { width: 200, margin: 1 }, () => {});
+  $('#invite-modal').hidden = false;
+  $('#invite-copy').focus();
+}
+
+function closeInvite() {
+  $('#invite-modal').hidden = true;
+}
+
+async function copyInvite() {
+  const input = $('#invite-link');
+  let copied = false;
   try {
-    await navigator.clipboard.writeText(url);
-    toast('Invite link copied — send it to your teammates');
+    await navigator.clipboard.writeText(input.value);
+    copied = true;
   } catch {
-    prompt('Copy this invite link:', url);
+    // Older / in-app browsers: copy from the selected text field instead.
+    input.focus();
+    input.select();
+    input.setSelectionRange(0, input.value.length);
+    try { copied = document.execCommand('copy'); } catch { copied = false; }
   }
+  if (copied) {
+    $('#invite-copy').textContent = 'Copied ✓';
+    setTimeout(() => { $('#invite-copy').textContent = 'Copy'; }, 1800);
+    toast('Invite link copied: paste it to your teammates');
+  } else {
+    input.focus();
+    input.select();
+    toast('Link selected: press Ctrl+C (or long-press → Copy)');
+  }
+}
+
+$('#share').addEventListener('click', openInvite);
+$('#invite-copy').addEventListener('click', copyInvite);
+$('#invite-close').addEventListener('click', closeInvite);
+$('#invite-modal').addEventListener('click', (e) => { if (e.target.id === 'invite-modal') closeInvite(); });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('#invite-modal').hidden) closeInvite(); });
+$('#invite-link').addEventListener('focus', (e) => e.target.select());
+$('#invite-share').addEventListener('click', async () => {
+  try {
+    await navigator.share({ title: 'Join my CodeNest room', text: 'Code with me live on CodeNest', url: inviteUrl() });
+  } catch { /* user cancelled */ }
 });
 $('#download').addEventListener('click', () => {
   const blob = new Blob([model.getValue()], { type: 'text/plain' });

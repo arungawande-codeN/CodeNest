@@ -161,6 +161,23 @@ body.console-hidden #toggle-console { transform: rotate(180deg); }
 #modal-room { font-family: monospace; color: var(--accent-2); }
 #name-input { padding: 10px 12px; }
 
+/* Invite window */
+.invite-card { position: relative; width: min(420px, 100%); gap: 10px; }
+.invite-card .close { position: absolute; top: 10px; right: 10px; padding: 4px 10px; background: transparent; }
+#invite-qr { align-self: center; width: 200px; height: 200px; border-radius: 10px; background: #fff; padding: 8px; }
+.qr-hint { color: var(--muted); margin-top: -4px; }
+#invite-room { font-family: monospace; color: var(--accent-2); }
+.link-row { display: flex; gap: 8px; }
+#invite-link { flex: 1; min-width: 0; font-family: monospace; font-size: 13px; }
+.share-row { display: flex; gap: 8px; }
+.share-row > * { flex: 1; }
+a.btn {
+  display: inline-flex; align-items: center; justify-content: center; text-decoration: none; color: var(--text);
+  background: var(--panel-2); border: 1px solid var(--border); border-radius: 8px; padding: 6px 12px;
+}
+a.btn:hover { border-color: var(--accent); }
+#invite-whatsapp { border-color: #25d36655; }
+
 #toast {
   position: fixed; bottom: 20px; left: 50%; transform: translate(-50%, 20px); opacity: 0;
   background: var(--panel-2); border: 1px solid var(--border); padding: 8px 16px; border-radius: 10px;

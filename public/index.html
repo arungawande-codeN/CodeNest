@@ -100,6 +100,25 @@
     </form>
   </div>
 
+  <div id="invite-modal" class="modal" hidden>
+    <div class="modal-card invite-card" role="dialog" aria-modal="true" aria-labelledby="invite-title">
+      <button class="close" id="invite-close" aria-label="Close">✕</button>
+      <h1 id="invite-title">Invite people</h1>
+      <p>Anyone who opens this link joins room <span id="invite-room"></span> and can edit with you live.</p>
+      <canvas id="invite-qr" width="200" height="200" aria-label="QR code of the invite link"></canvas>
+      <small class="qr-hint">Scan with a phone camera to join</small>
+      <div class="link-row">
+        <input id="invite-link" readonly aria-label="Invite link" />
+        <button id="invite-copy" class="primary">Copy</button>
+      </div>
+      <div class="share-row">
+        <button id="invite-share" hidden>Share…</button>
+        <a id="invite-whatsapp" class="btn" target="_blank" rel="noopener">WhatsApp</a>
+        <a id="invite-email" class="btn">Email</a>
+      </div>
+    </div>
+  </div>
+
   <div id="toast"></div>
 
   <script src="/vs/loader.js"></script>
