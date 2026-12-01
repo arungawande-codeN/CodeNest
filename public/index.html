@@ -2,12 +2,12 @@
 <html lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>CodeNest — Live Code Editor</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%237c5cff'/><text x='16' y='22' font-size='16' text-anchor='middle' fill='white' font-family='monospace' font-weight='bold'>&lt;/&gt;</text></svg>" />
   <link rel="stylesheet" href="style.css" />
 </head>
-<body>
+<body class="view-code">
   <header class="topbar">
     <div class="brand">
       <span class="logo">&lt;/&gt;</span>
@@ -19,6 +19,7 @@
       <span id="conn" data-state="reconnecting">Connecting…</span>
     </div>
     <div class="spacer"></div>
+    <div class="break"></div>
     <select id="language" title="Language">
       <option value="cpp">C++</option>
       <option value="c">C</option>
@@ -82,6 +83,12 @@
       <p id="problems-empty">✓ No problems found. Keep coding!</p>
     </aside>
   </main>
+
+  <nav class="mobile-tabs" aria-label="Views">
+    <button data-view="code" class="active"><span class="ico">&lt;/&gt;</span>Code</button>
+    <button data-view="output"><span class="ico">▶</span>Output<i class="dot" id="output-dot" hidden></i></button>
+    <button data-view="helper"><span class="ico">✦</span>AI Helper<i class="badge" id="helper-badge" hidden></i></button>
+  </nav>
 
   <div id="name-modal" class="modal" hidden>
     <form id="name-form" class="modal-card">

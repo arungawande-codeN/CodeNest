@@ -60,13 +60,42 @@ const editor = monaco.editor.create($('#editor'), {
   fontSize: 15,
   fontFamily: "'JetBrains Mono', Consolas, 'Courier New', monospace",
   fontLigatures: true,
-  minimap: { enabled: true },
   smoothScrolling: true,
   renderLineHighlight: 'all',
   lightbulb: { enabled: true },
   tabSize: 4,
   readOnly: true, // until the room has loaded
 });
+
+// ---------- Phone layout ----------
+const phoneQuery = window.matchMedia('(max-width: 800px)');
+const isPhone = () => phoneQuery.matches;
+function applyEditorSizeOptions() {
+  const phone = isPhone();
+  editor.updateOptions({
+    fontSize: phone ? 14 : 15,
+    minimap: { enabled: !phone },
+    lineNumbersMinChars: phone ? 2 : 5,
+    lineDecorationsWidth: phone ? 10 : 10,
+    folding: !phone,
+    glyphMargin: !phone,
+    wordWrap: phone ? 'on' : 'off',
+    scrollBeyondLastLine: !phone,
+  });
+}
+applyEditorSizeOptions();
+phoneQuery.addEventListener('change', applyEditorSizeOptions);
+
+let currentView = 'code';
+function setView(view) {
+  currentView = view;
+  document.body.classList.remove('view-code', 'view-output', 'view-helper');
+  document.body.classList.add(`view-${view}`);
+  document.querySelectorAll('.mobile-tabs button').forEach((b) => b.classList.toggle('active', b.dataset.view === view));
+  if (view === 'output') $('#output-dot').hidden = true;
+  if (view === 'code') requestAnimationFrame(() => editor.layout());
+}
+document.querySelectorAll('.mobile-tabs button').forEach((b) => b.addEventListener('click', () => setView(b.dataset.view)));
 
 // Monaco <-> Yjs binding
 let applyingRemote = false;
@@ -285,6 +314,7 @@ function updateRunButton() {
 function runNow() {
   if (!joined || runInProgress) return;
   socket.emit('run', { stdin: $('#stdin').value });
+  if (isPhone()) setView('output');
 }
 $('#run').addEventListener('click', runNow);
 editor.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyCode.Enter, runNow);
@@ -371,6 +401,7 @@ socket.on('run-result', (r) => {
   $('#run').classList.remove('busy');
   updateRunButton();
   showRunResult(r);
+  if (isPhone() && currentView !== 'output') $('#output-dot').hidden = false;
 });
 
 $('#clear-output').addEventListener('click', () => {
@@ -530,6 +561,7 @@ function renderProblems() {
     where.textContent = `Line ${m.startLineNumber}`;
     where.title = 'Go to this line';
     where.onclick = () => {
+      setView('code');
       editor.revealLineInCenter(m.startLineNumber);
       editor.setSelection(new monaco.Range(m.startLineNumber, m.startColumn, m.endLineNumber, m.endColumn));
       editor.focus();
@@ -553,6 +585,9 @@ function renderProblems() {
   }
   $('#problem-count').textContent = markers.length ? `${counts.error} errors · ${counts.warning} warnings` : 'No problems';
   $('#problems-empty').hidden = markers.length > 0;
+  const badge = $('#helper-badge');
+  badge.hidden = markers.length === 0;
+  badge.textContent = markers.length > 99 ? '99+' : String(markers.length);
 }
 monaco.editor.onDidChangeMarkers((uris) => {
   if (uris.some((u) => u.toString() === model.uri.toString())) renderProblems();

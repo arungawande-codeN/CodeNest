@@ -17,6 +17,8 @@
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; }
 body {
+  height: 100vh;
+  height: 100dvh; /* phone browsers: exclude the address bar */
   background: var(--bg);
   color: var(--text);
   font: 14px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
@@ -166,12 +168,60 @@ body.console-hidden #toggle-console { transform: rotate(180deg); }
 }
 #toast.show { opacity: 1; transform: translate(-50%, 0); }
 
+/* ---------- Phones & small tablets: one view at a time + bottom tab bar ---------- */
+.break, .mobile-tabs { display: none; }
+
 @media (max-width: 800px) {
+  body { font-size: 15px; }
+
+  /* Top bar: row 1 = logo, room, people · row 2 = language, Run, Invite */
+  .topbar { padding: 8px 10px; gap: 8px; row-gap: 8px; }
+  .brand-name, .room .label, #user-count, #download, #toggle-panel { display: none; }
+  .room { margin-left: 0; gap: 6px; min-width: 0; }
+  #room-name { max-width: 34vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .break { display: block; flex-basis: 100%; height: 0; order: 10; }
+  #language, #run, #share { order: 11; }
+  #language { flex: 1; min-width: 0; padding: 8px 10px; }
+  #run, #share { padding: 8px 14px; }
+  .avatar { width: 26px; height: 26px; font-size: 12px; }
+
+  /* Views */
   .layout { flex-direction: column; }
-  .panel { width: 100%; height: 40vh; border-left: none; border-top: 1px solid var(--border); }
-  .room { margin-left: 0; }
-  #user-count { display: none; }
-  .console { height: 300px; }
+  .editor-pane, .panel { flex: 1; min-height: 0; }
+  .panel { width: 100%; border-left: none; }
+  body.view-helper .editor-pane { display: none; }
+  body:not(.view-helper) .panel { display: none !important; }
+  body.view-helper .panel { display: flex !important; }
+  body.view-code .console { display: none; }
+  body.view-output .tab, body.view-output #editor { display: none; }
+
+  /* Output view fills the screen; Input box on top, output below */
+  .console { flex: 1; height: auto; border-top: none; }
+  body.console-hidden .console-body { display: flex; }
+  #toggle-console { display: none; }
   .console-body { flex-direction: column; }
-  .stdin-box { width: auto; height: 90px; border-left: none; border-top: 1px solid var(--border); }
+  .stdin-box { order: -1; width: auto; height: 120px; border-left: none; border-bottom: 1px solid var(--border); }
+  #output { font-size: 13px; }
+
+  .panel-head { padding-top: 14px; }
+  .problem .fix { padding: 10px 12px; }
+
+  /* Bottom tab bar */
+  .mobile-tabs {
+    display: flex; background: var(--panel); border-top: 1px solid var(--border);
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  .mobile-tabs button {
+    flex: 1; position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px;
+    background: none; border: none; border-radius: 0; padding: 8px 4px 10px; color: var(--muted); font-size: 12px;
+  }
+  .mobile-tabs button .ico { font-size: 16px; line-height: 1.2; font-family: monospace; }
+  .mobile-tabs button.active { color: var(--accent-2); box-shadow: inset 0 2px 0 var(--accent); }
+  .mobile-tabs .dot { position: absolute; top: 8px; right: calc(50% - 26px); width: 8px; height: 8px; border-radius: 50%; background: var(--ok); }
+  .mobile-tabs .badge {
+    position: absolute; top: 4px; right: calc(50% - 34px); min-width: 18px; height: 18px; padding: 0 5px;
+    border-radius: 9px; background: var(--error); color: #fff; font: 700 11px/18px system-ui; font-style: normal;
+  }
+
+  #toast { bottom: 76px; max-width: calc(100% - 32px); text-align: center; }
 }
