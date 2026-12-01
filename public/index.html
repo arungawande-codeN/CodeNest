@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>CodeNest — Live Code Editor</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%237c5cff'/><text x='16' y='22' font-size='16' text-anchor='middle' fill='white' font-family='monospace' font-weight='bold'>&lt;/&gt;</text></svg>" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="logo">&lt;/&gt;</span>
+      <span class="brand-name">CodeNest</span>
+    </div>
+    <div class="room">
+      <span class="label">Room</span>
+      <span id="room-name">…</span>
+      <span id="conn" data-state="reconnecting">Connecting…</span>
+    </div>
+    <div class="spacer"></div>
+    <select id="language" title="Language">
+      <option value="cpp">C++</option>
+      <option value="c">C</option>
+      <option value="java">Java</option>
+      <option value="python">Python</option>
+      <option value="javascript">JavaScript</option>
+      <option value="typescript">TypeScript</option>
+    </select>
+    <div class="users-wrap">
+      <div id="users"></div>
+      <span id="user-count"></span>
+    </div>
+    <button id="run" class="run" title="Run code (Ctrl+Enter)" disabled>▶ Run</button>
+    <button id="share" class="primary">Invite</button>
+    <button id="download" title="Download file">Download</button>
+    <button id="toggle-panel" title="Show / hide AI helper">AI Helper</button>
+  </header>
+
+  <main class="layout">
+    <section class="editor-pane">
+      <div class="tab"><span class="dot"></span><span id="file-name">main.cpp</span></div>
+      <div id="editor"></div>
+
+      <section class="console" id="console">
+        <div class="console-head">
+          <strong>Output</strong>
+          <span id="run-status">Press ▶ Run or Ctrl+Enter to run the code</span>
+          <span class="spacer"></span>
+          <button id="clear-output" class="small">Clear</button>
+          <button id="toggle-console" class="small" title="Show / hide output">▾</button>
+        </div>
+        <div class="console-body">
+          <pre id="output" aria-live="polite"></pre>
+          <div class="stdin-box">
+            <label for="stdin">Input <small>(shared, sent to the program)</small></label>
+            <textarea id="stdin" spellcheck="false" placeholder="Type input here before running, e.g.&#10;5 10"></textarea>
+          </div>
+        </div>
+      </section>
+    </section>
+
+    <aside class="panel">
+      <div class="panel-head">
+        <h2>AI Helper</h2>
+        <span id="problem-count">No problems</span>
+      </div>
+
+      <div class="ai-box">
+        <div class="ai-row">
+          <label class="switch" title="Let Claude review automatically whenever typing pauses">
+            <input type="checkbox" id="ai-auto" disabled />
+            <span>Claude auto-review</span>
+          </label>
+          <button id="ai-review" disabled>Review now</button>
+        </div>
+        <p id="ai-status" data-state="off">Connecting…</p>
+        <p class="hint">Mistakes are underlined as you type. Hover an underline, or press <kbd>Ctrl</kbd>+<kbd>.</kbd>, to see the suggestion and fix it.</p>
+      </div>
+
+      <ul id="problems"></ul>
+      <p id="problems-empty">✓ No problems found. Keep coding!</p>
+    </aside>
+  </main>
+
+  <div id="name-modal" class="modal" hidden>
+    <form id="name-form" class="modal-card">
+      <span class="logo big">&lt;/&gt;</span>
+      <h1>Join room <span id="modal-room"></span></h1>
+      <p>Everyone in this room sees and edits the same code live.</p>
+      <input id="name-input" maxlength="24" placeholder="Your name" autocomplete="nickname" required />
+      <button type="submit" class="primary">Start coding</button>
+    </form>
+  </div>
+
+  <div id="toast"></div>
+
+  <script src="/vs/loader.js"></script>
+  <script>
+    require.config({ paths: { vs: '/vs' } });
+    require(['vs/editor/editor.main'], function () {
+      var s = document.createElement('script');
+      s.src = 'app.bundle.js';
+      document.body.appendChild(s);
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,14 @@
+# Render Blueprint: lets Render create the CodeNest web service automatically.
+# Render → New → Blueprint → pick this repository.
+services:
+  - type: web
+    name: codenest
+    runtime: docker          # builds the Dockerfile (includes g++, gcc, Java, Python)
+    plan: free
+    healthCheckPath: /health
+    autoDeploy: true         # every push to GitHub redeploys the site
+    envVars:
+      - key: CODENEST_MODEL
+        value: claude-haiku-5-5   # cheapest Claude model for the AI review
+      - key: ANTHROPIC_API_KEY
+        sync: false               # optional: Render asks for it; leave empty to keep Claude review off
