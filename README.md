@@ -2,6 +2,8 @@
 
 CodeNest is a code editor that runs in the browser. Many people can open the same room and edit the same code together. Everyone sees the others' typing and cursors as it happens. An **AI Helper** underlines mistakes and suggests fixes.
 
+**Live site:** https://codenest-6z4e.onrender.com. Hosted on Render, which redeploys automatically on every push to `main`.
+
 ## Run it
 
 ```powershell
